@@ -1,0 +1,13 @@
+#review { display: grid; gap: .9rem; }
+#review label { color: var(--text); }
+#review input, #review textarea, #review select, #review button {
+  max-width: 100%; min-height: 44px; font: inherit; color: var(--text);
+  background: var(--surface); border: 1px solid var(--line); border-radius: .3rem; padding: .4rem .6rem;
+}
+#review textarea, #review input { display: block; width: 100%; }
+#review button { width: fit-content; cursor: pointer; }
+#review button[type=submit] { background: var(--accent); color: var(--bg); font-weight: 700; }
+#review button:disabled { opacity: .55; cursor: default; }
+#review button:focus-visible, #review input:focus-visible, #review textarea:focus-visible, #review select:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 3px;
+}

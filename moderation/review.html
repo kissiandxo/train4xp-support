@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer"><title>Train4XP lift review</title><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="review.css"></head>
+<body><main><h1>Prepare a verified lift</h1>
+<p>Use this on your own device after verifying the athlete, consent, alias and single through in-person observation or an existing meet result. Do not use emailed photos or videos as proof. Only the generated public change goes into the GitHub workflow. This page processes the receipt locally and clears it when you leave.</p>
+<form id="review"><p><label>Action <select id="action"><option>approve</option><option>correct</option><option>remove</option></select></label></p>
+<p id="receiptRow"><label>Private intake JSON<br><textarea id="receipt" rows="6" cols="36" autocomplete="off" spellcheck="false"></textarea></label></p>
+<p id="recordRow" hidden><label>Existing public record ID <input id="record" autocomplete="off"></label></p>
+<p id="revisionRow" hidden><label>Current public revision <input id="revision" inputmode="numeric"></label></p>
+<p id="identityRow"><label>Public athlete UUID <input id="athlete" autocomplete="off"></label> <button type="button" id="newAthlete">Generate for a new verified person</button></p>
+<div id="correctRows" hidden>
+<p><label>Corrected public alias <input id="alias" maxlength="24"></label></p>
+<p><label>Lift <select id="lift"><option>squat</option><option>bench_press</option><option>deadlift</option></select></label></p>
+<p><label>Kilograms <input id="kg" type="number" step=".01" min=".01" max="1000"></label></p></div>
+<button type="submit">Prepare public change</button>
+<p><label>Public change for GitHub<br><textarea id="output" rows="6" cols="36" readonly></textarea></label></p>
+<button type="button" id="copy" disabled>Copy public change</button><p id="status" role="status"></p>
+</form></main><script src="review.js" defer></script></body></html>

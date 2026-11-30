@@ -1,0 +1,92 @@
+name: Moderate verified lifts
+run-name: Review a public leaderboard change
+on:
+  workflow_dispatch:
+    inputs:
+      change:
+        description: Public change JSON from the review tool. Never paste an email or proof.
+        required: true
+        type: string
+
+permissions: {}
+
+jobs:
+  authorize:
+    if: github.ref == 'refs/heads/main' && github.repository == 'kissiandxo/train4xp-support'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Check both dispatch and rerun identities
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RERUN_ACTOR: ${{ github.triggering_actor }}
+        run: |
+          set -euo pipefail
+          for actor in "$GITHUB_ACTOR" "$RERUN_ACTOR"; do
+            [[ "$actor" =~ ^[a-zA-Z0-9-]+$ ]]
+            role="$(gh api "repos/$GITHUB_REPOSITORY/collaborators/$actor/permission" --jq '.role_name')"
+            case "$role" in maintain|admin) ;; *) echo "Repository Maintain or Admin role required."; exit 1 ;; esac
+          done
+
+  publish:
+    needs: authorize
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: write
+      pages: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: main
+      - name: Apply reviewed public change to the current main revision
+        env:
+          REVIEW_ACTION: ${{ inputs.change }}
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # Non-force push is the compare-and-swap. Every concurrent action gets a turn;
+          # a lost push is replayed from the new tip with the original expected revision.
+          for attempt in 1 2 3 4 5 6; do
+            git fetch --quiet origin '+refs/heads/main:refs/remotes/origin/main'
+            git checkout --quiet --detach origin/main
+            python3 -m unittest discover -s tests -p 'test_leaderboard.py'
+            node --test tests/test_review.mjs
+            python3 moderation/leaderboard.py
+            python3 moderation/leaderboard.py --check
+            if git diff --quiet -- moderation/approved.json leaderboard.json; then exit 0; fi
+            git add -- moderation/approved.json leaderboard.json
+            git commit --quiet -m "Update approved Train4XP lift standings"
+            if git push --quiet origin HEAD:refs/heads/main; then exit 0; fi
+            sleep $((2 + RANDOM % 5))
+          done
+          echo "Concurrent updates prevented publication. Reconcile and rerun the same public action."
+          exit 1
+      - name: Refresh the GitHub Pages site and verify the public feed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          check_feed() {
+            git fetch --quiet origin '+refs/heads/main:refs/remotes/origin/main'
+            revision="$(git rev-parse origin/main)"
+            expected="$(git show origin/main:leaderboard.json | sha256sum | cut -d' ' -f1)"
+            if curl --proto '=https' --max-time 12 -fsS -o "$RUNNER_TEMP/public-lifts.json" "https://kissiandxo.github.io/train4xp-support/leaderboard.json?rev=$revision"; then
+              actual="$(sha256sum "$RUNNER_TEMP/public-lifts.json" | cut -d' ' -f1)"
+              [[ "$actual" == "$expected" ]] && return 0
+            fi
+            return 1
+          }
+          if check_feed; then echo 'Current approved leaderboard verified on Pages.'; exit 0; fi
+          # Token-authored commits may not trigger branch-based Pages builds.
+          # An already scheduled build may also make this request redundant.
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" --silent || echo "Checking for an in-progress Pages deployment."
+          for attempt in {1..25}; do
+            if check_feed; then echo 'Current approved leaderboard verified on Pages.'; exit 0; fi
+            sleep 12
+          done
+          echo "Repository update saved; the live feed is not verified. Check Pages and rerun the same public action."
+          exit 1
