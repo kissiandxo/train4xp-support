@@ -1,0 +1,21 @@
+:root{color-scheme:dark;--bg:#0a0b0d;--surface:#15171b;--text:#f2f3f5;--muted:#b1b6bd;--line:#34383d;--accent:#c4ff45}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:1.04rem/1.65 -apple-system,BlinkMacSystemFont,"Inter","Segoe UI",sans-serif}
+header,main,footer{width:min(90%,59rem);margin-inline:auto}
+header,footer{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+header{padding-block:1.1rem;border-bottom:1px solid var(--line)}nav{display:flex;gap:1.45rem}
+a{color:var(--accent);text-underline-offset:.24em}nav a,.brand{text-decoration:none}nav a{color:var(--muted)}
+nav a[aria-current],nav a:hover{color:var(--text);text-decoration:underline}
+.brand{color:var(--text);font-size:2rem;font-weight:900;font-style:italic;letter-spacing:-.09em}
+.brand::before{content:"";display:inline-block;background:var(--accent);width:.34em;height:.66em;transform:skew(-22deg);margin-right:.2em}
+main{padding-block:clamp(2rem,7vw,5rem)}main>*{max-width:47rem}
+h1,h2,h3{font-family:"Barlow Condensed","Arial Narrow",-apple-system,sans-serif;line-height:1.08;letter-spacing:-.035em;text-wrap:balance}
+h1{font-size:clamp(2.8rem,9vw,5.5rem);margin:0 0 .75rem}h2{font-size:1.55rem;margin:0 0 .65rem}
+p,ol{margin:.45rem 0 0}p{color:var(--muted)}strong{color:var(--text)}
+section{padding-block:1.4rem;border-top:1px solid var(--line)}section:first-of-type{margin-top:2rem}
+.date{font: .8rem/1.5 ui-monospace,monospace;color:var(--muted);margin:1rem 0 0}
+.action{display:inline-block;padding:.7rem 1.1rem;font-weight:700;color:var(--bg);background:var(--accent);text-decoration:none;border-radius:.25rem}
+.lead{font-size:1.2rem;max-width:38rem}footer{color:var(--muted);padding-block:1.35rem;border-top:1px solid var(--line);font-size:.9rem}
+.skip{position:fixed;left:1rem;top:-8rem;background:var(--bg);padding:1rem;z-index:2}.skip:focus{top:.3rem}
+a:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+@media(max-width:350px){nav{gap:.75rem}header,main,footer{width:92%}}
+@media print{body{color:#111;background:white}p,strong{color:#222}header,footer,.skip{display:none}a{color:inherit}}
