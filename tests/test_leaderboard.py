@@ -47,6 +47,12 @@ class LeaderboardTests(unittest.TestCase):
         reversed_rows=copy.deepcopy(data); reversed_rows["records"].reverse()
         self.assertEqual(feed(reversed_rows),feed(data))
 
+    def test_verify_preserves_all_ledger_bytes_and_rejects_extra_inputs(self):
+        self.assertEqual(apply(EMPTY, {"action":"verify"}, LATER),EMPTY)
+        populated=apply(EMPTY,claim(1,1,75),START)
+        self.assertEqual(apply(populated, {"action":"verify"}, LATER),populated)
+        with self.assertRaises(ValueError): apply(EMPTY,{"action":"verify","note":"unaccepted"},LATER)
+
     def test_replay_does_not_advance_date_or_add_records(self):
         c=claim(1,12,100.25)
         data=apply(EMPTY,c,START)

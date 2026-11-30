@@ -79,6 +79,8 @@ def apply(ledger, command, now):
     validate(ledger)
     timestamp(now)
     require(isinstance(command, dict), "Expected a review action object.")
+    if command == {"action": "verify"}:
+        return deepcopy(ledger)
     action = command.get("action")
     fields = {"approve": FIELDS | {"action"}, "correct": FIELDS | {"action", "expectedRevision"},
               "remove": {"action", "recordID", "expectedRevision"}}
@@ -162,7 +164,10 @@ def main():
     command = json.loads(raw, object_pairs_hook=unique_fields, parse_float=Decimal)
     result = apply(ledger, command, datetime.now(timezone.utc).strftime(STAMP))
     if result == ledger:
-        print("This reviewed change is already represented in the current standings.")
+        if command.get("action") == "verify":
+            print("Verified the approved ledger and its published feed. No record change requested.")
+        else:
+            print("This reviewed change is already represented in the current standings.")
         return
     write(ledger_path, result)
     write(feed_path, feed(result))

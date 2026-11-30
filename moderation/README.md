@@ -13,6 +13,10 @@
 
 Find the current public record ID and revision in the verified public records. Choose **correct** or **remove** in the tool. A correction accepts the complete replacement public values and keeps the initial approval timestamp for tie breaking. Read the current revision again before resubmitting if another moderator changed it. To withdraw all results for an athlete, remove each of their active approved records. Removed public IDs remain as tombstones so a delayed approval cannot restore a withdrawn claim. Previous public Git revisions and independent copies can retain formerly published results.
 
+## Verify the live standings
+
+Run the same workflow on **main** with `{"action":"verify"}`. This checks the moderator permissions, committed ledger, derived top three and live Pages response without altering an athlete’s record. It can refresh a stale Pages deployment.
+
 ## Standings and retries
 
 The feed contains each lift's best three distinct verified athletes. Rank uses the athlete's heaviest active single, then the earliest approval of that result, then the public athlete UUID. Each record carries the approved alias for that performance. Two people with similar names are independent. If the same person submits under a new name or device, reuse the original public athlete UUID. Removing or correcting a result also recalculates runners-up from all current verified records.
